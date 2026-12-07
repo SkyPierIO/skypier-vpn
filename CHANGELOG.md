@@ -18,8 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `GET` requests by other websites.
 - UI development: a Vite dev server on any port other than 8081 can no longer
   call a running daemon.
-- The private key is no longer returned by `/getConfig` or written to the log.
-  Saving settings without a key keeps the stored one. Keys exposed by earlier
+- The private key is no longer returned by `/getConfig`, written to the log, or
+  shown in Settings. Saving settings without a key keeps the stored one. Keys exposed by earlier
   versions stay exposed: to get a new identity, remove `privateKey` from
   `config.json` and restart twice (the first start uses a temporary identity,
   see #102). The Peer ID changes.
