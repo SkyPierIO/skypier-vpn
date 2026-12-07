@@ -21,13 +21,14 @@ func TestOnlyANodeAcceptsTunnels(t *testing.T) {
 	defer host.Close()
 	defer idht.Close()
 
+	// Spelled out: deployed Nodes depend on this exact value.
 	const tunnel = protocol.ID("/skypier/1.0")
 	if slices.Contains(host.Mux().Protocols(), tunnel) {
-		t.Fatalf("a freshly started host already accepts %s", tunnel)
+		t.Fatalf("a freshly started Peer already accepts %s", tunnel)
 	}
 
 	AcceptTunnels(host)
 	if !slices.Contains(host.Mux().Protocols(), tunnel) {
-		t.Fatalf("host does not accept %s after AcceptTunnels", tunnel)
+		t.Fatalf("Peer does not accept %s after AcceptTunnels", tunnel)
 	}
 }

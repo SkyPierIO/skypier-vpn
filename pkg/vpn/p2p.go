@@ -27,6 +27,9 @@ import (
 	yamux "github.com/libp2p/go-libp2p/p2p/muxer/yamux"
 )
 
+// TunnelProtocol is the libp2p protocol a Tunnel runs over.
+const TunnelProtocol = "/skypier/1.0"
+
 var (
 	// tunEnabled bool
 	// nodeIface  *water.Interface
@@ -198,11 +201,11 @@ func StartNode(ctx context.Context, innerConfig utils.InnerConfig, pk crypto.Pri
 	return node, idht, err
 }
 
-// AcceptTunnels lets Clients open Tunnels to this host. Only a Node calls it.
+// AcceptTunnels lets Clients open Tunnels to this Peer. Only a Node calls it.
 func AcceptTunnels(node host.Host) {
 	// Use a closure to capture the node so we can protect VPN connections from pruning
-	node.SetStreamHandler("/skypier/1.0", makeStreamHandler(node))
-	streamLog.Success("Stream handler enabled for protocol /skypier/1.0")
+	node.SetStreamHandler(TunnelProtocol, makeStreamHandler(node))
+	streamLog.Success("Stream handler enabled for protocol %s", TunnelProtocol)
 }
 
 // logVPNConnectionType logs the connection method when a VPN stream is established

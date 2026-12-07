@@ -62,7 +62,7 @@ func (sw *StreamWatcher) onStreamClosed(net network.Network, stream network.Stre
 	watcherLog.Debug("Stream closed for peer: %s, protocol: %s", peerID.String(), stream.Protocol())
 
 	// Only clean up if this is a VPN protocol stream
-	if string(stream.Protocol()) == "/skypier/1.0" {
+	if string(stream.Protocol()) == TunnelProtocol {
 		watcherLog.Info("VPN stream closed for peer: %s, cleaning up", peerID.String())
 		if sw.connectionManager.StopConnection(peerID) {
 			watcherLog.Success("Cleaned up resources for peer: %s", peerID.String())
