@@ -79,8 +79,8 @@ func main() {
 			log.Printf("Directory %s created", configDir)
 		}
 	}
-	utils.InitConfiguration("/etc/skypier/config.json")
-	config, err := utils.LoadConfiguration("/etc/skypier/config.json")
+	utils.InitConfiguration(utils.ConfigPath)
+	config, err := utils.LoadConfiguration(utils.ConfigPath)
 	utils.Check(err)
 	innerConfig := utils.InnerConfig{
 		Port:            8081,

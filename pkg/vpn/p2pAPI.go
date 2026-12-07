@@ -161,7 +161,7 @@ func GetLocalPeerId(node host.Host) gin.HandlerFunc {
 func GetLocalPeerDetails(node host.Host) gin.HandlerFunc {
 	fn := func(c *gin.Context) {
 		peerId := node.ID()
-		config, err := utils.LoadConfiguration("/etc/skypier/config.json")
+		config, err := utils.LoadConfiguration(utils.ConfigPath)
 		utils.Check(err)
 
 		skypierNode := &SkypierNode{

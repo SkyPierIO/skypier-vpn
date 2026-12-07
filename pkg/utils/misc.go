@@ -36,7 +36,7 @@ func Display(err error) {
 // InitLogLevel initializes the global log level from configuration
 // Call this early in main() to configure logging based on config file
 func InitLogLevel() {
-	config, err := LoadConfiguration("/etc/skypier/config.json")
+	config, err := LoadConfiguration(ConfigPath)
 	if err != nil {
 		// Default to info level if config can't be loaded
 		SetGlobalLogLevel(LogLevelInfo)
@@ -53,7 +53,7 @@ func InitLogLevel() {
 // @Success      200
 // @Router       /nickname [get]
 func Nickname(c *gin.Context) {
-	config, err := LoadConfiguration("/etc/skypier/config.json")
+	config, err := LoadConfiguration(ConfigPath)
 	if err != nil {
 		log.Fatal(err)
 	} else {
