@@ -1,0 +1,4 @@
+- Keep the `/skypier/1.0` wire protocol, and the desktop HTTP routes and response shapes, unchanged unless the issue says otherwise.
+- The private key is never returned by the API or logged.
+- Nothing new listens beyond loopback on a Client.
+- No `log.Fatal` or `panic` reachable from a request or a Peer.
