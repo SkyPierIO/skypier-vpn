@@ -13,11 +13,11 @@ import (
 	swaggerfiles "github.com/swaggo/files"
 	ginSwagger "github.com/swaggo/gin-swagger"
 
+	"github.com/SkyPierIO/skypier-vpn/pkg/httpapi"
 	"github.com/SkyPierIO/skypier-vpn/pkg/ui"
 	"github.com/SkyPierIO/skypier-vpn/pkg/utils"
 	"github.com/SkyPierIO/skypier-vpn/pkg/vpn"
 
-	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
 )
 
@@ -110,7 +110,7 @@ func main() {
 	router := gin.Default()
 
 	router.SetTrustedProxies(nil)
-	router.Use(cors.Default())
+	httpapi.Protect(router, innerConfig.Port)
 
 	// Recovery middleware recovers from any panics and writes a 500 if there was one.
 	router.Use(gin.Recovery())
@@ -152,6 +152,6 @@ func main() {
 	}
 
 	// Run with HTTP
-	err = router.Run("0.0.0.0:" + strconv.FormatUint(uint64(innerConfig.Port), 10))
+	err = router.Run("127.0.0.1:" + strconv.FormatUint(uint64(innerConfig.Port), 10))
 	utils.Check(err)
 }
