@@ -38,7 +38,7 @@ type Config struct {
 	NodePubSubReconnectInterval int      `json:"nodePubSubReconnectIntervalSeconds"`
 }
 
-// ConfigPath is the file the configuration handlers read and write.
+// ConfigPath is the configuration file. Tests point it elsewhere.
 var ConfigPath = "/etc/skypier/config.json"
 
 const defaultNodePubSubBootstrapPeerID = "16Uiu2HAkzHV1aH5R7rhayKSkUUMnXJa9EtU94SBHZUZJ5PPQauFd"

@@ -459,7 +459,7 @@ func startNodeMetadataMeshMaintainer(ctx context.Context, node host.Host, kadDHT
 }
 
 func StartNodeMetadataAnnouncer(ctx context.Context, node host.Host, kadDHT *dht.IpfsDHT) error {
-	config, err := utils.LoadConfiguration("/etc/skypier/config.json")
+	config, err := utils.LoadConfiguration(utils.ConfigPath)
 	if err != nil {
 		nodeMetadataLog.Warn("Could not fully load config, continuing with defaults: %v", err)
 	}
@@ -509,7 +509,7 @@ func StartNodeMetadataAnnouncer(ctx context.Context, node host.Host, kadDHT *dht
 	)
 
 	publishOnce := func() {
-		latestConfig, cfgErr := utils.LoadConfiguration("/etc/skypier/config.json")
+		latestConfig, cfgErr := utils.LoadConfiguration(utils.ConfigPath)
 		if cfgErr != nil {
 			nodeMetadataLog.Warn("Could not reload config, using last-known config for publish tick: %v", cfgErr)
 			latestConfig = config
@@ -590,7 +590,7 @@ func StartNodeMetadataSubscriber(ctx context.Context, node host.Host, kadDHT *dh
 		return fmt.Errorf("node metadata registry is required")
 	}
 
-	config, err := utils.LoadConfiguration("/etc/skypier/config.json")
+	config, err := utils.LoadConfiguration(utils.ConfigPath)
 	if err != nil {
 		nodeMetadataLog.Warn("Could not fully load config, continuing with defaults: %v", err)
 	}

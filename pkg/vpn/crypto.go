@@ -19,7 +19,7 @@ func generateNewSecp256k1PrivateKey() (crypto.PrivKey, string, error) {
 
 // TODO turn function private
 func LoadPrivateKey() (crypto.PrivKey, error) {
-	config, err := utils.LoadConfiguration("/etc/skypier/config.json")
+	config, err := utils.LoadConfiguration(utils.ConfigPath)
 	if err != nil {
 		newPk, newPkBase64, err := generateNewSecp256k1PrivateKey()
 		utils.Check(err)

@@ -54,7 +54,7 @@ func main() {
 
 	// CONFIGURATION
 	utils.Greetings("Skypier Node")
-	utils.InitConfiguration("/etc/skypier/config.json")
+	utils.InitConfiguration(utils.ConfigPath)
 	innerConfig := utils.InnerConfig{
 		Port:            8081,
 		Protocol:        "skypier",
