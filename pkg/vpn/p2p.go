@@ -5,8 +5,6 @@ import (
 	"strings"
 	"time"
 
-	b64 "encoding/base64"
-
 	"github.com/SkyPierIO/skypier-vpn/pkg/utils"
 	"github.com/libp2p/go-libp2p"
 	dht "github.com/libp2p/go-libp2p-kad-dht"
@@ -129,11 +127,6 @@ func StartNode(ctx context.Context, innerConfig utils.InnerConfig, pk crypto.Pri
 		libp2p.Ping(true),
 	)
 	utils.Check(err)
-
-	keyBytes, err := crypto.MarshalPrivateKey(node.Peerstore().PrivKey(node.ID()))
-	utils.Check(err)
-	sEnc := b64.StdEncoding.EncodeToString([]byte(keyBytes))
-	p2pLog.Debug("Private key: %s", sEnc)
 
 	// Connect to a limited number of bootstrap peers
 	// We'll connect to just a few bootstrap peers to avoid exceeding our connection limit

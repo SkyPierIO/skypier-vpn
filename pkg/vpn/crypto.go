@@ -2,8 +2,6 @@ package vpn
 
 import (
 	"crypto/rand"
-	"encoding/hex"
-	"log"
 
 	"github.com/SkyPierIO/skypier-vpn/pkg/utils"
 	"github.com/libp2p/go-libp2p/core/crypto"
@@ -13,9 +11,6 @@ import (
 // and in the base64 encoded format (for config file)
 func generateNewSecp256k1PrivateKey() (crypto.PrivKey, string, error) {
 	privKey, _, err := crypto.GenerateSecp256k1Key(rand.Reader)
-	utils.Check(err)
-	rawPrivKey, err := privKey.Raw()
-	log.Println("\t", hex.EncodeToString(rawPrivKey))
 	utils.Check(err)
 	marshalledPrivKey, err := crypto.MarshalPrivateKey(privKey)
 	utils.Check(err)

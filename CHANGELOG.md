@@ -18,6 +18,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `GET` requests by other websites.
 - UI development: a Vite dev server on any port other than 8081 can no longer
   call a running daemon.
+- The private key is no longer returned by `/getConfig`, written to the log, or
+  shown in Settings. Saving settings keeps the stored key.
+- `config.json` is readable by its owner only, including files created by earlier
+  versions.
 - A Client no longer accepts incoming Tunnels from other Peers. Only the Node
   does.
 
