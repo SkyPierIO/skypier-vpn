@@ -272,8 +272,8 @@ func Connect(node host.Host, dht *dht.IpfsDHT, registry *NodeRegistry, requireFr
 		}
 
 		// Create a new stream with the Skypier protocol
-		log.Printf("Creating new stream to peer %s with protocol /skypier/1.0", pi.ID)
-		s, err := node.NewStream(c, pi.ID, "/skypier/1.0")
+		log.Printf("Creating new stream to peer %s with protocol %s", pi.ID, TunnelProtocol)
+		s, err := node.NewStream(c, pi.ID, TunnelProtocol)
 		if err != nil {
 			log.Println("Error creating stream:", err)
 			c.IndentedJSON(500, gin.H{"error": err.Error()})

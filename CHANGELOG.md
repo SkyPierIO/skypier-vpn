@@ -13,7 +13,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   interface.
 - The Client and Node APIs accept requests only from the UI's own origins
   (`skypier.localhost`, `localhost` and `127.0.0.1` on port 8081). Other
-  websites, including DNS rebinding ones, get `403 Forbidden`.
+  websites, including DNS rebinding ones, get `403 Forbidden`. Browsers too old
+  to send `Sec-Fetch-Site` (such as Safari before 16.4) can still be made to send
+  `GET` requests by other websites.
+- UI development: a Vite dev server on any port other than 8081 can no longer
+  call a running daemon.
 - A Client no longer accepts incoming Tunnels from other Peers. Only the Node
   does.
 

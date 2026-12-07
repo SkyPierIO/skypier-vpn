@@ -9,26 +9,22 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
+const quit = "/api/v0/quit"
+
 // call sends one request through a guarded router and returns the response and
 // whether the request reached the API handler.
-func call(method, host string, headers map[string]string) (*httptest.ResponseRecorder, bool) {
+func call(method, host, path string, headers map[string]string) (*httptest.ResponseRecorder, bool) {
 	gin.SetMode(gin.TestMode)
 	reached := false
 	router := gin.New()
 	Protect(router, 8081)
-	router.GET("/api/v0/quit", func(c *gin.Context) { reached = true })
+	router.GET(quit, func(c *gin.Context) { reached = true })
 	router.GET("/", func(c *gin.Context) { reached = true })
 
-	path := "/api/v0/quit"
-	if headers["path"] != "" {
-		path = headers["path"]
-	}
 	req := httptest.NewRequest(method, path, nil)
 	req.Host = host
 	for name, value := range headers {
-		if name != "path" {
-			req.Header.Set(name, value)
-		}
+		req.Header.Set(name, value)
 	}
 	rec := httptest.NewRecorder()
 	router.ServeHTTP(rec, req)
@@ -41,7 +37,7 @@ func TestUIOriginsAreAllowed(t *testing.T) {
 		"http://localhost:8081",
 		"http://127.0.0.1:8081",
 	} {
-		rec, reached := call(http.MethodGet, "127.0.0.1:8081", map[string]string{"Origin": origin})
+		rec, reached := call(http.MethodGet, "127.0.0.1:8081", quit, map[string]string{"Origin": origin})
 		if !reached {
 			t.Errorf("origin %s: request blocked with status %d", origin, rec.Code)
 		}
@@ -59,7 +55,7 @@ func TestOtherOriginsAreRejected(t *testing.T) {
 		"http://skypier.localhost.evil.example:8081",
 		"null",
 	} {
-		rec, reached := call(http.MethodGet, "127.0.0.1:8081", map[string]string{"Origin": origin})
+		rec, reached := call(http.MethodGet, "127.0.0.1:8081", quit, map[string]string{"Origin": origin})
 		if reached || rec.Code != http.StatusForbidden {
 			t.Errorf("origin %s: reached=%v status=%d, want 403", origin, reached, rec.Code)
 		}
@@ -67,7 +63,7 @@ func TestOtherOriginsAreRejected(t *testing.T) {
 }
 
 func TestPreflightFromUIAllowsJSON(t *testing.T) {
-	rec, _ := call(http.MethodOptions, "127.0.0.1:8081", map[string]string{
+	rec, _ := call(http.MethodOptions, "127.0.0.1:8081", quit, map[string]string{
 		"Origin":                         "http://skypier.localhost:8081",
 		"Access-Control-Request-Method":  "POST",
 		"Access-Control-Request-Headers": "content-type",
@@ -83,7 +79,7 @@ func TestPreflightFromUIAllowsJSON(t *testing.T) {
 // A DNS rebinding site reaches the API under its own host name.
 func TestUnknownHostIsRejected(t *testing.T) {
 	for _, host := range []string{"evil.example:8081", "192.168.1.20:8081", "localhost:9999"} {
-		rec, reached := call(http.MethodGet, host, nil)
+		rec, reached := call(http.MethodGet, host, quit, nil)
 		if reached || rec.Code != http.StatusForbidden {
 			t.Errorf("host %s: reached=%v status=%d, want 403", host, reached, rec.Code)
 		}
@@ -93,7 +89,7 @@ func TestUnknownHostIsRejected(t *testing.T) {
 // Image tags and no-cors fetches send no Origin, only Fetch Metadata.
 func TestForeignRequestWithoutOriginIsRejected(t *testing.T) {
 	for _, site := range []string{"cross-site", "same-site"} {
-		rec, reached := call(http.MethodGet, "127.0.0.1:8081", map[string]string{"Sec-Fetch-Site": site})
+		rec, reached := call(http.MethodGet, "127.0.0.1:8081", quit, map[string]string{"Sec-Fetch-Site": site})
 		if reached || rec.Code != http.StatusForbidden {
 			t.Errorf("%s: reached=%v status=%d, want 403", site, reached, rec.Code)
 		}
@@ -106,15 +102,14 @@ func TestDirectAndSameOriginRequestsAreAllowed(t *testing.T) {
 		if site != "" {
 			headers["Sec-Fetch-Site"] = site
 		}
-		if rec, reached := call(http.MethodGet, "localhost:8081", headers); !reached {
+		if rec, reached := call(http.MethodGet, "localhost:8081", quit, headers); !reached {
 			t.Errorf("Sec-Fetch-Site %q: blocked with status %d", site, rec.Code)
 		}
 	}
 }
 
 func TestLinkFromAnotherSiteCanOpenTheUI(t *testing.T) {
-	rec, reached := call(http.MethodGet, "skypier.localhost:8081", map[string]string{
-		"path":           "/",
+	rec, reached := call(http.MethodGet, "skypier.localhost:8081", "/", map[string]string{
 		"Sec-Fetch-Site": "cross-site",
 	})
 	if !reached {
