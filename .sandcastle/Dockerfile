@@ -1,6 +1,6 @@
 FROM golang:1.26-bookworm AS go
 
-FROM node:22-bookworm
+FROM node:26-bookworm
 
 RUN apt-get update && apt-get install -y --no-install-recommends git curl jq build-essential \
   && rm -rf /var/lib/apt/lists/*
