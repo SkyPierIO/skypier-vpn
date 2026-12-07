@@ -22,8 +22,8 @@ type InnerConfig struct {
 // Config loaded from the configuration file
 type Config struct {
 	Nickname                    string   `json:"nickname"`
-	LogLevel                    string   `json:"logLevel"` // "debug", "info", "warn", "error" (default: "info")
-	PrivateKey                  string   `json:"privateKey"`
+	LogLevel                    string   `json:"logLevel"`             // "debug", "info", "warn", "error" (default: "info")
+	PrivateKey                  string   `json:"privateKey,omitempty"` // never sent over the API
 	AdvertisePrivateAddresses   bool     `json:"advertisePrivateAddresses"`
 	SwaggerEnabled              bool     `json:"swaggerEnabled"`
 	DHTDiscovery                bool     `json:"dhtDiscovery"`
@@ -37,6 +37,9 @@ type Config struct {
 	NodePubSubMeshTargetPeers   int      `json:"nodePubSubMeshTargetPeers"`
 	NodePubSubReconnectInterval int      `json:"nodePubSubReconnectIntervalSeconds"`
 }
+
+// ConfigPath is the file the configuration handlers read and write.
+var ConfigPath = "/etc/skypier/config.json"
 
 const defaultNodePubSubBootstrapPeerID = "16Uiu2HAkzHV1aH5R7rhayKSkUUMnXJa9EtU94SBHZUZJ5PPQauFd"
 
@@ -163,11 +166,11 @@ func LoadConfiguration(file string) (Config, error) {
 // @Failure      500
 // @Router       /getConfig [get]
 func GetConfiguration(c *gin.Context) {
-	configContent, err := LoadConfiguration("/etc/skypier/config.json")
+	configContent, err := LoadConfiguration(ConfigPath)
 	if err != nil {
 		log.Fatal(err)
 	}
-	log.Println(configContent)
+	configContent.PrivateKey = ""
 	c.IndentedJSON(200, configContent)
 }
 
@@ -188,7 +191,7 @@ func UpdateConfiguration(c *gin.Context) {
 
 	// Parse the incoming JSON
 	if err := c.ShouldBindJSON(&newConfig); err != nil {
-		log.Println("Invalid JSON", newConfig)
+		log.Println("Invalid JSON:", err)
 		c.JSON(400, gin.H{"error": "Invalid JSON"})
 		return
 	}
@@ -197,6 +200,17 @@ func UpdateConfiguration(c *gin.Context) {
 	if newConfig.Nickname == "" {
 		c.JSON(400, gin.H{"error": "Nickname is required"})
 		return
+	}
+
+	// The UI never receives the key, so it does not send it back.
+	if newConfig.PrivateKey == "" {
+		stored, err := LoadConfiguration(ConfigPath)
+		if err != nil {
+			log.Println("Failed to read the stored private key:", err)
+			c.JSON(500, gin.H{"error": "Failed to save configuration"})
+			return
+		}
+		newConfig.PrivateKey = stored.PrivateKey
 	}
 
 	// Save the new configuration
@@ -222,12 +236,25 @@ func ensureConfigDir(file string) error {
 	return os.MkdirAll(configDir, 0700)
 }
 
+// restrictToOwner tightens files written by earlier versions, which let other
+// local users read the private key. Failing to do so does not stop the daemon.
+func restrictToOwner(file string) {
+	info, err := os.Stat(file)
+	if err != nil || info.Mode().Perm()&0077 == 0 {
+		return
+	}
+	if err := os.Chmod(file, 0600); err != nil {
+		log.Printf("Failed to restrict permissions of %s: %v", file, err)
+	}
+}
+
 func InitConfiguration(file string) error {
 	if err := ensureConfigDir(file); err != nil {
 		return err
 	}
 
 	if checkFileExists(file) {
+		restrictToOwner(file)
 		return nil
 	} else {
 		log.Println("Init configuration")
@@ -236,7 +263,7 @@ func InitConfiguration(file string) error {
 		if err != nil {
 			return err
 		}
-		err = os.WriteFile(file, content, 0664)
+		err = os.WriteFile(file, content, 0600)
 		if err != nil {
 			return err
 		}
@@ -248,9 +275,9 @@ func SaveConfig(config Config) error {
 	applyConfigDefaults(&config)
 	content, err := json.MarshalIndent(config, "", "    ")
 	Check(err)
-	err = ensureConfigDir("/etc/skypier/config.json")
+	err = ensureConfigDir(ConfigPath)
 	Check(err)
-	err = os.WriteFile("/etc/skypier/config.json", content, 0600)
+	err = os.WriteFile(ConfigPath, content, 0600)
 	Check(err)
 	return nil
 }
