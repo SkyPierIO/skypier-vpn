@@ -8,11 +8,11 @@ import (
 	"strconv"
 	"syscall"
 
+	"github.com/SkyPierIO/skypier-vpn/pkg/httpapi"
 	"github.com/SkyPierIO/skypier-vpn/pkg/ui"
 	"github.com/SkyPierIO/skypier-vpn/pkg/utils"
 	"github.com/SkyPierIO/skypier-vpn/pkg/vpn"
 
-	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
 )
 
@@ -63,6 +63,7 @@ func main() {
 
 	// go vpn.SetInterfaceUp()
 	node, dht := vpn.SetNodeUp(ctx, innerConfig)
+	vpn.AcceptTunnels(node)
 
 	if err := vpn.StartNodeMetadataAnnouncer(ctx, node, dht); err != nil {
 		log.Printf("Failed to start node metadata announcer: %v", err)
@@ -72,7 +73,7 @@ func main() {
 	router := gin.Default()
 
 	router.SetTrustedProxies(nil)
-	router.Use(cors.Default())
+	httpapi.Protect(router, innerConfig.Port)
 
 	// Recovery middleware recovers from any panics and writes a 500 if there was one.
 	router.Use(gin.Recovery())

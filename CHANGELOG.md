@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- The Client API listens on `127.0.0.1` only, instead of every network
+  interface.
+- The Client and Node APIs accept requests only from the UI's own origins
+  (`skypier.localhost`, `localhost` and `127.0.0.1` on port 8081). Other
+  websites, including DNS rebinding ones, get `403 Forbidden`.
+- A Client no longer accepts incoming Tunnels from other Peers. Only the Node
+  does.
+
 ## [0.2.0] - 2026-09-27
 
 The VPN data plane now runs on wireguard-go's batched TUN API and a new batched

@@ -184,12 +184,6 @@ func StartNode(ctx context.Context, innerConfig utils.InnerConfig, pk crypto.Pri
 		}
 	}
 
-	streamLog.Info("Enabling stream handler...")
-	// Set the Skypier protocol handler on the Host's Mux
-	// Use a closure to capture the node so we can protect VPN connections from pruning
-	node.SetStreamHandler("/skypier/1.0", makeStreamHandler(node))
-	streamLog.Success("Stream handler enabled for protocol /skypier/1.0")
-
 	// Bootstrap the DHT to build its routing table
 	// if err := idht.Bootstrap(ctx); err != nil {
 	// 	log.Fatalf("Failed to bootstrap DHT: %v", err)
@@ -202,6 +196,13 @@ func StartNode(ctx context.Context, innerConfig utils.InnerConfig, pk crypto.Pri
 	go monitorNATStatus(ctx, node)
 
 	return node, idht, err
+}
+
+// AcceptTunnels lets Clients open Tunnels to this host. Only a Node calls it.
+func AcceptTunnels(node host.Host) {
+	// Use a closure to capture the node so we can protect VPN connections from pruning
+	node.SetStreamHandler("/skypier/1.0", makeStreamHandler(node))
+	streamLog.Success("Stream handler enabled for protocol /skypier/1.0")
 }
 
 // logVPNConnectionType logs the connection method when a VPN stream is established
