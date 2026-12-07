@@ -1,0 +1,15 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build-image": "docker build -t sandcastle:skypier-vpn --build-arg AGENT_UID=$(id -u) --build-arg AGENT_GID=$(id -g) .",
+    "queue": "tsx main.mts --dry-run",
+    "start": "tsx main.mts"
+  },
+  "devDependencies": {
+    "@ai-hero/sandcastle": "^0.19.0",
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}
