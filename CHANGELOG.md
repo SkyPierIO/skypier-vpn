@@ -31,8 +31,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - A missing or invalid private key is replaced and used straight away, instead of
   running the first time under a temporary identity.
-- A `config.json` that cannot be read or written now stops startup with an error,
-  instead of silently changing the Peer ID.
+- A `config.json` that cannot be read now stops startup with an error, instead of
+  silently changing the Peer ID.
 
 ## [0.2.0] - 2026-09-27
 

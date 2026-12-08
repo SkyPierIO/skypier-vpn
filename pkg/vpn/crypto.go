@@ -32,9 +32,10 @@ func decodePrivateKey(encoded string) (crypto.PrivKey, error) {
 
 // LoadPrivateKey returns the Peer's stored key. A missing or invalid key is
 // replaced by a new one, which is saved first. A configuration that cannot be
-// read or written is an error, so that the identity does not change by accident.
-// TODO turn function private
+// read, or a new key that cannot be saved, is an error, so that the identity does
+// not change by accident.
 func LoadPrivateKey() (crypto.PrivKey, error) {
+	// TODO turn function private
 	config, err := utils.LoadConfiguration(utils.ConfigPath)
 	if err != nil {
 		return nil, fmt.Errorf("reading %s: %w", utils.ConfigPath, err)
