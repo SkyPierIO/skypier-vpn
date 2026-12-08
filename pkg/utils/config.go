@@ -120,8 +120,9 @@ func normalizeSeedPeers(seedPeers []string) []string {
 
 func LoadConfiguration(file string) (Config, error) {
 
-	err := InitConfiguration(file)
-	Check(err)
+	if err := InitConfiguration(file); err != nil {
+		return defaultConfig(), err
+	}
 
 	var config Config
 	configFile, err := os.Open(file)
@@ -274,10 +275,11 @@ func InitConfiguration(file string) error {
 func SaveConfig(config Config) error {
 	applyConfigDefaults(&config)
 	content, err := json.MarshalIndent(config, "", "    ")
-	Check(err)
-	err = ensureConfigDir(ConfigPath)
-	Check(err)
-	err = os.WriteFile(ConfigPath, content, 0600)
-	Check(err)
-	return nil
+	if err != nil {
+		return err
+	}
+	if err := ensureConfigDir(ConfigPath); err != nil {
+		return err
+	}
+	return os.WriteFile(ConfigPath, content, 0600)
 }
