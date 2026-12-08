@@ -2,6 +2,7 @@ package utils
 
 import (
 	"encoding/json"
+	"errors"
 	"io"
 	"log"
 	"os"
@@ -120,8 +121,9 @@ func normalizeSeedPeers(seedPeers []string) []string {
 
 func LoadConfiguration(file string) (Config, error) {
 
-	err := InitConfiguration(file)
-	Check(err)
+	if err := InitConfiguration(file); err != nil {
+		return defaultConfig(), err
+	}
 
 	var config Config
 	configFile, err := os.Open(file)
@@ -215,6 +217,7 @@ func UpdateConfiguration(c *gin.Context) {
 
 	// Save the new configuration
 	if err := SaveConfig(newConfig); err != nil {
+		log.Println("Failed to save configuration:", err)
 		c.JSON(500, gin.H{"error": "Failed to save configuration"})
 		return
 	}
@@ -225,11 +228,6 @@ func UpdateConfiguration(c *gin.Context) {
 
 // TODO set config
 // func SetConfiguration(c *gin.Context) {}
-
-func checkFileExists(filePath string) bool {
-	_, err := os.Stat(filePath)
-	return err == nil
-}
 
 func ensureConfigDir(file string) error {
 	configDir := filepath.Dir(file)
@@ -253,31 +251,33 @@ func InitConfiguration(file string) error {
 		return err
 	}
 
-	if checkFileExists(file) {
+	_, err := os.Stat(file)
+	if err == nil {
 		restrictToOwner(file)
 		return nil
-	} else {
-		log.Println("Init configuration")
-		config := defaultConfig()
-		content, err := json.MarshalIndent(config, "", "    ")
-		if err != nil {
-			return err
-		}
-		err = os.WriteFile(file, content, 0600)
-		if err != nil {
-			return err
-		}
-		return nil
 	}
+	// Only a missing file is replaced by the defaults: any other error could
+	// hide a file that holds the private key.
+	if !errors.Is(err, os.ErrNotExist) {
+		return err
+	}
+
+	log.Println("Init configuration")
+	content, err := json.MarshalIndent(defaultConfig(), "", "    ")
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(file, content, 0600)
 }
 
 func SaveConfig(config Config) error {
 	applyConfigDefaults(&config)
 	content, err := json.MarshalIndent(config, "", "    ")
-	Check(err)
-	err = ensureConfigDir(ConfigPath)
-	Check(err)
-	err = os.WriteFile(ConfigPath, content, 0600)
-	Check(err)
-	return nil
+	if err != nil {
+		return err
+	}
+	if err := ensureConfigDir(ConfigPath); err != nil {
+		return err
+	}
+	return os.WriteFile(ConfigPath, content, 0600)
 }

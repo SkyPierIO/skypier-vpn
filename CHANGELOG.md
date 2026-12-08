@@ -21,12 +21,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The private key is no longer returned by `/getConfig`, written to the log, or
   shown in Settings. Saving settings without a key keeps the stored one. Keys exposed by earlier
   versions stay exposed: to get a new identity, remove `privateKey` from
-  `config.json` and restart twice (the first start uses a temporary identity,
-  see #102). The Peer ID changes.
+  `config.json` and restart. The Peer ID changes.
 - `config.json` is readable by its owner only, including files created by earlier
   versions.
 - A Client no longer accepts incoming Tunnels from other Peers. Only the Node
   does.
+
+### Fixed
+
+- A missing or invalid private key is replaced and used straight away, instead of
+  running the first time under a temporary identity.
+- A `config.json` that cannot be read now stops startup with an error, instead of
+  silently changing the Peer ID.
 
 ## [0.2.0] - 2026-09-27
 
