@@ -1,4 +1,4 @@
-FROM golang:1.26-bookworm AS go
+FROM golang:1.27-bookworm AS go
 
 FROM node:26-bookworm
 
