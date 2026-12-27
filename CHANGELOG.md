@@ -28,6 +28,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A Client no longer accepts incoming Tunnels from other Peers. Only the Node
   does.
 
+### Fixed
+
+- The Node chooses its QUIC (UDP) listen port by binding UDP ports instead of
+  reusing the result of a TCP check, so a free UDP port is no longer skipped and
+  a taken one is no longer chosen (#103).
+
 ## [0.2.0] - 2026-09-27
 
 The VPN data plane now runs on wireguard-go's batched TUN API and a new batched
