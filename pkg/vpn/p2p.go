@@ -270,7 +270,7 @@ func SetNodeUp(ctx context.Context, config utils.InnerConfig) (host.Host, *dht.I
 
 	// Find available port for both TCP and UDP
 	tcpPort := utils.GetFirstAvailableTCPPort(4002, 4999)
-	udpPort := utils.GetFirstAvailableTCPPort(4002, 4999)
+	udpPort := utils.GetFirstAvailableUDPPort(4002, 4999)
 
 	node, dht, err := StartNode(ctx, config, privKey, tcpPort, udpPort)
 	utils.Check(err)

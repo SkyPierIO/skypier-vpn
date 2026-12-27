@@ -5,7 +5,6 @@ import (
 	"net"
 	"net/http"
 	"strconv"
-	"time"
 )
 
 func GetPublicIPv4Address() string {
@@ -21,34 +20,36 @@ func GetPublicIPv4Address() string {
 	return string(body)
 }
 
+// GetFirstAvailableTCPPort returns the first port in [first, last] that a TCP
+// listener can bind on all interfaces, or "" when every port in the range is
+// taken. Availability is tested by binding, because a failed dial only says that
+// nothing answers on 127.0.0.1, not that the port is free.
 func GetFirstAvailableTCPPort(first int, last int) string {
 	for port := first; port <= last; port++ {
 		p := strconv.Itoa(port)
-		host := "127.0.0.1"
-		timeout := time.Second
-		conn, err := net.DialTimeout("tcp", net.JoinHostPort(host, p), timeout)
+		listener, err := net.Listen("tcp", net.JoinHostPort("", p))
 		if err != nil {
-			return p
+			continue
 		}
-		if conn != nil {
-			defer conn.Close()
-		}
+		listener.Close()
+		return p
 	}
 	return ""
 }
 
+// GetFirstAvailableUDPPort returns the first port in [first, last] that a UDP
+// socket can bind on all interfaces, or "" when every port in the range is
+// taken. UDP is connectionless, so dialing never reveals whether a port is in
+// use; the only reliable check is to bind.
 func GetFirstAvailableUDPPort(first int, last int) string {
 	for port := first; port <= last; port++ {
 		p := strconv.Itoa(port)
-		host := "127.0.0.1"
-		timeout := time.Second
-		conn, err := net.DialTimeout("udp", net.JoinHostPort(host, p), timeout)
+		conn, err := net.ListenPacket("udp", net.JoinHostPort("", p))
 		if err != nil {
-			return p
+			continue
 		}
-		if conn != nil {
-			defer conn.Close()
-		}
+		conn.Close()
+		return p
 	}
 	return ""
 }
